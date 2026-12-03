@@ -2,7 +2,7 @@
 import {state} from '../state.js';
 import {toW} from '../camera.js';
 import {tctx} from '../canvas.js';
-import {CROSS,DMG,MAP,PI,RIV,T,TAU,bodyR,riverX,shoreD} from '../config.js';
+import {bodyR,CROSS,DMG,MAP,PI,RIV,riverX,rivNear,shoreD,T,TAU} from '../config.js';
 import {md} from '../state.js';
 import {canUse,fire,fireIndirect,hurtB,inRange,kill} from './combat.js';
 import {P,breakCover,trackMark} from './effects.js';
@@ -89,7 +89,9 @@ function separate(){buildHash();for(const a of state.units){if(a.inB||a.inHeli||
   const dx=b.x-a.x,dy=b.y-a.y,ra=bodyR(a.d),rb=bodyR(b.d),m=ra+rb,d2=dx*dx+dy*dy;if(d2>=m*m||d2<.01)continue;
   if(!a.d.naval!==!b.d.naval)continue;
   if(a.side!==b.side&&a.d.inf!==b.d.inf){const v=a.d.inf?b:a,s=a.d.inf?a:b;if(v.moving&&!v.d.supply&&!v.abandoned){state.curSrc=v.id;s.hp=0;kill(s);continue}}
-  const d=Math.sqrt(d2),p=(m-d)*.25,ux=dx/d,uy=dy/d;
+  const d=Math.sqrt(d2),p=(m-d)*.25;let ux=dx/d,uy=dy/d;
+  /* nehirdeki iki gemi karşı kıyıya değil nehir boyunca ayrışır (kıyıya itilip üst üste kalmasınlar) */
+  if(a.d.naval&&b.d.naval){const n=rivNear((a.x+b.x)/2,(a.y+b.y)/2);if(n&&n.d<RIV.hw){const sg=(ux*n.tx+uy*n.ty)>=0?1:-1;ux=n.tx*sg;uy=n.ty*sg}}
   if(a.d.inf&&!b.d.inf){b.x+=ux*p*.2;b.y+=uy*p*.2;a.x-=ux*p*1.8;a.y-=uy*p*1.8}else if(b.d.inf&&!a.d.inf){a.x-=ux*p*.2;a.y-=uy*p*.2;b.x+=ux*p*1.8;b.y+=uy*p*1.8}
   else if(a.side===b.side&&a.moving!==b.moving)continue;
   else{const aa=anchored(a),ab=anchored(b),ka=aa&&!ab?0:ab&&!aa?2:aa&&ab?.1:1,kb=ab&&!aa?0:aa&&!ab?2:aa&&ab?.1:1;a.x-=ux*p*ka;a.y-=uy*p*ka;b.x+=ux*p*kb;b.y+=uy*p*kb}}}}}

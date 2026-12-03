@@ -17,6 +17,7 @@ const PAT=[
  [/^(\S+) noktası yıkıldı, gelir ve avantaj durdu$/,'Point $1 destroyed, income and bonus stopped'],
  [/^(\S+) noktası onarıldı$/,'Point $1 repaired'],
  [/^(.+): menzil dışında$/,'$1: out of range'],
+ [/^(.+) ağır hasarlı, onarım için geri çekiliyor$/,'$1 heavily damaged, withdrawing for repairs'],
  [/^Yakıt stoğu vuruldu: −(\d+)$/,'Fuel stock hit: −$1'],
  [/^Mühimmat stoğu vuruldu: −(\d+)$/,'Ammunition stock hit: −$1'],
  [/^Yakıt üretimi \+(\d+)\/dk · Mühimmat üretimi \+(\d+)\/dk · (\d+) altında sıkıntı: araçlar yavaşlar, ikmal kısılır, uçak ve takviye gecikir$/,'Fuel production +$1/min · Ammunition production +$2/min · below $3: vehicles slow, resupply reduced, aircraft and reinforcements delayed'],
@@ -198,8 +199,11 @@ for(const [k,v] of Object.entries(PH)){const u=k.toLocaleUpperCase('tr'),l=k.toL
 const RX=new RegExp('(?<![\\p{L}])('+[...MAP.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![\\p{L}])','gu');
 const memo=new Map();
 /* ekrana çıkan metni seçili dile çevirir (Türkçede aynen döner) */
+function trText(s){let r=s;for(const [re,rep] of PAT)r=r.replace(re,rep);return r.replace(RX,m=>MAP.get(m))}
+/* HTML verilirse yalnız metin ve title/aria-label/placeholder değerleri çevrilir; data-*, id, class gibi kimlikler korunur
+   (önceden "BOT" etiketinden türeyen bot → pb kuralı data-add="bot" kimliğini bozup ordu ekranını çökertiyordu) */
 function tr(s){if(lang!=='en'||s==null||s==='')return s;s=String(s);let r=memo.get(s);if(r!==undefined)return r;
-  r=s;for(const [re,rep] of PAT)r=r.replace(re,rep);r=r.replace(RX,m=>MAP.get(m));
+  r=s.includes('<')?s.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>tag?tag.replace(/(?<![\w-])(title|aria-label|placeholder)="([^"]*)"/g,(mm,at,v)=>at+'="'+trText(v)+'"'):trText(txt)):trText(s);
   if(memo.size>4000)memo.clear();memo.set(s,r);return r}
 /* sayfadaki sabit metinleri ve title/aria-label özniteliklerini bir kez çevirir */
 function trDom(root){if(lang!=='en')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n=w.nextNode();n;n=w.nextNode()){const t=n.nodeValue,s=t.trim();if(s)n.nodeValue=t.replace(s,tr(s))}

@@ -26,7 +26,7 @@ function resupply(u,k){if(u.abandoned)return;if(u.eng&&R()<.12*k)u.eng=false;if(
     else if(w.ammo!=null&&u.ammo[i]<w.ammo){const a=Math.min(w.ammo-u.ammo[i],(w.ammo>50?6:.5)*ka);u.ammo[i]+=a;cost+=w.ammo>50?a/50:a*(LOG.round[w.k]||1)}});if(cost)lgUse(u.side,'ammo',cost)}
   if(u.d.gren&&u.gren<u.d.gren)u.gren=Math.min(u.d.gren,u.gren+.2*k);
   if(u.d.dronOp&&u.drones<u.d.drones)u.drones=Math.min(u.d.drones,u.drones+.04*k);
-  if((u.d.veh||u.d.heli)&&u.hp<u.d.hp)u.hp=Math.min(u.d.hp,u.hp+3*k);if(u.d.flares&&u.flares<u.d.flares)u.flares=Math.min(u.d.flares,u.flares+.25*k);if(u.d.smokeL&&u.smokeL<u.d.smokeL)u.smokeL=Math.min(u.d.smokeL,u.smokeL+.05*k)}
+  if((u.d.veh||u.d.heli)&&u.hp<u.d.hp)u.hp=Math.min(u.d.hp,u.hp+3*k);if(u.navRet&&u.hp>=u.d.hp*.8)u.navRet=0;if(u.d.flares&&u.flares<u.d.flares)u.flares=Math.min(u.d.flares,u.flares+.25*k);if(u.d.smokeL&&u.smokeL<u.d.smokeL)u.smokeL=Math.min(u.d.smokeL,u.smokeL+.05*k)}
 function perSecond(){const h=[0,0];for(const o of state.objs)if(o.owner>=0)h[o.owner]++;
   /* yakıt ve mühimmat yangınları (hurt) sürdükçe çevresindekilere zarar verir */
   for(const f of state.fires){if(!f.hurt)continue;for(const u of state.units){if(flying(u)||u.inB||Math.hypot(u.x-f.x,u.y-f.y)>f.r)continue;state.curSrc=null;if(u.d.inf){stress(u,20);damage(u,{dmg:5,ap:0,k:'fire',soft:1},u.x,u.y,1)}else if(!u.d.naval)u.hp-=3*f.int}}

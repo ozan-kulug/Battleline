@@ -44,7 +44,7 @@ function spawnArmy(side,list){const lanes={f:[],m:[],r:[]},sea=[];
   if(MAP.port&&!side){const Ls=idx=>shipC(DEF[SQUADS[idx].m[0]]).L,P=MAP.port.y;let up=P-170,dn=P+170;
     [...sea].sort((a,b)=>Ls(b)-Ls(a)).forEach((idx,j)=>{const L=Ls(idx);let y;if(j%2===0){y=dn+30+L/2;dn=y+L/2}else{y=up-30-L/2;up=y-L/2}
       const x=Math.min(...[-.5,-.25,0,.25,.5].map(t=>coastX(y+t*L)))*.5;spawnLoaded(side,idx,x,y)})}
-  else{const ys=[];for(let y=H-120;y>120&&ys.length<sea.length;y-=110)if(riverX(y)<W/2-40)ys.push(y);
+  else{const ys=[];for(let y=H-120;y>H/2+60&&ys.length<sea.length;y-=110)ys.push(y);
   sea.forEach((idx,j)=>{const y=ys[j]??H-120,x=riverX(y);spawnLoaded(side,idx,side?W-x:x,side?H-y:y)})}
   for(const [ln,ids] of Object.entries(lanes))ids.forEach((idx,j)=>{const y=laneY(side,j,ids.length),x=freeX(MAP.coast&&!side?edgeX(0,y)+LANEX[ln]-140:LANEX[ln],y);spawnLoaded(side,idx,side?W-x:x,side?H-y:y)})}
 

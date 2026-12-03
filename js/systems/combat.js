@@ -3,7 +3,7 @@ import {state} from '../state.js';
 import {tctx} from '../canvas.js';
 import {AIRMUL,bodyR,coastX,ECON,GREN,H,LOG,MAP,PI,RANKN,RIV,riverX,rivNear,shipC,SQUADS,TAU,W} from '../config.js';
 import {P,addFire,blast,bldDamage,charB,chute,crater,explode,igniteB,puff,ricochet,wind} from './effects.js';
-import {addKP,cardCd,flying,mkUnit,rank,unloadHeli} from './units.js';
+import {addKP,cardCd,flying,giveMove,mkUnit,rank,unloadHeli} from './units.js';
 import {observed} from './vision.js';
 import {log,updTip} from '../ui/feedback.js';
 import {R,angDiff,clamp,gauss,sideOf} from '../utils/helpers.js';
@@ -101,7 +101,9 @@ function damage(t,w,sx,sy,mult){if(t.hp<=0)return;let d;
     if(w.ap>=8&&!top)t.lastHeavy=state.time;
     if(!t.abandoned){if(pen&&w.ap>=8&&(!top||w.k==='fpv'||w.crit)&&t.hp-d*mult>0)crit(t);stress(t,pen?35:Math.min(12,w.sup||5))}
     if(pen&&(!top||w.k==='fpv'||w.crit)&&t.d.crew&&!t.abandoned&&t.hp-d*mult>0&&t.hp-d*mult<t.d.hp*.3&&R()<.35){t.hp-=d*mult;bail(t);return}}
-  t.hp-=d*mult;if(t.hp<=0)kill(t)}
+  t.hp-=d*mult;if(t.hp<=0){kill(t);return}
+  /* ağır hasarlı devriye botu kendi üssüne (kıyıda limana) çekilip onarılır; %80 cana dönünce (ikmalde) yeniden çekilebilir hale gelir */
+  if(t.d.naval&&!t.d.fixed&&!t.navRet&&t.hp<t.d.hp*.35){t.navRet=1;const P=MAP.port&&!t.side?{x:coastX(MAP.port.y)-110,y:MAP.port.y}:{x:riverX(t.side?150:H-150),y:t.side?150:H-150};giveMove(t,P.x,P.y,'fast');if(t.side===0)log(`${t.d.n} ağır hasarlı, onarım için geri çekiliyor`,'bad')}}
 function suppress(x,y,rad,amt,side){if(!amt)return;for(const e of state.units){if(e.side===side||flying(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<rad){e.shotAtT=state.time;stress(e,amt*(1-d/rad)*(e.inB?.5:e.cov?.6:1)*(e.d.inf?1:.6))}}}
 function splashDmg(x,y,w,side,gren,skip){for(const e of state.units){if(e.side===side||e===skip||e.inB||e.hp<=0||flying(e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d>=w.splash)continue;
   const f=1-d/w.splash*.8;if(e.d.inf)damage(e,w,x,y,f*splashCov(e,gren));else if(w.k==='arty'||w.k==='mortar'||w.top)damage(e,w,x,y,f)}}

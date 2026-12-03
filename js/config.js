@@ -164,7 +164,7 @@ const STATEN={travel:'Seyir',deploying:'Mevzileniyor',deployed:'Mevzide',packing
 /* ---------- harita ---------- */
 /* İki harita: 'river' (nehir haritayı ikiye böler; 3 köprü, 2 sığ geçit; merkeze göre simetrik) ve
    'coast' (oyuncu tarafında deniz, koy ve liman; nehir koydan çıkıp haritayı çaprazlama keserek doğu kenara uzanır). Etkin harita MAP'tedir, setMap ile değişir.
-   Kıyı nehri çoklu çizgidir (path): köprüler yolların nehri kestiği yerlerde terrain.js'te kurulur, geçitler (cross) nokta olarak verilir.
+   Kıyı nehri çoklu çizgidir (path; düşman fabrikasının binalarını batıdan ve güneyden dolaşır): köprüler yolların nehri kestiği yerlerde terrain.js'te kurulur, geçitler (cross) nokta olarak verilir.
    midX: nehir haritasının orta nehri; yol ve arazi yerleşimi her iki haritada buna göre yapılır. */
 const RIV={A:230,P:1750,hw:40};
 const midX=y=>W/2+RIV.A*Math.sin(TAU*(y-H/2)/RIV.P);
@@ -172,7 +172,7 @@ const CROSS_R=[{y:620,t:'bridge'},{y:1060,t:'ford'},{y:1500,t:'bridge'},{y:1940,
 const MAPS={
  river:{n:'Nehir Hattı',riv:midX,ry:[-Infinity,Infinity],cross:CROSS_R,bobj:[620,2380],coast:null},
  coast:{n:'Kıyı Cephesi',riv:null,ry:[1,0],cross:[{x:705,y:1000,t:'ford'},{x:1300,y:218,t:'ford'},{x:2230,y:1040,t:'ford'},{x:3080,y:2180,t:'ford'},{x:4050,y:2390,t:'ford'}],bobj:[[714,656]],port:{x:400,y:1730},
-  path:[...[1260,1200,1140,1080,1020,960,900,840,780,720,656].map(y=>[760+70*Math.sin(y/230+1),y]),[740,560],[772,444],[850,320],[936,244],[1154,215],[1445,226],[1700,371],[1918,626],[2137,881],[2319,1209],[2428,1536],[2501,1900],[2683,2082],[2974,2137],[3193,2228],[3375,2410],[3630,2556],[3811,2574],[3957,2410],[4139,2373],[4357,2483],[4576,2665],[4794,2683],[4900,2690]],
+  path:[...[1260,1200,1140,1080,1020,960,900,840,780,720,656].map(y=>[760+70*Math.sin(y/230+1),y]),[740,560],[772,444],[850,320],[936,244],[1154,215],[1445,226],[1700,371],[1918,626],[2137,881],[2319,1209],[2428,1536],[2501,1900],[2683,2082],[2974,2137],[3193,2228],[3230,2420],[3360,2590],[3560,2620],[3700,2590],[3811,2574],[3957,2410],[4139,2373],[4357,2483],[4576,2665],[4794,2683],[4900,2690]],
   coast:y=>230+45*Math.sin(y/310+.7)+28*Math.sin(y/120)+820*Math.exp(-(((y-1250)/200)**2))},
 };
 const MAP={k:'river',...MAPS.river};

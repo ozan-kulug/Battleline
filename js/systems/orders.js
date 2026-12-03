@@ -147,7 +147,8 @@ function digSel(){for(const u of sel())if(u.d.inf&&!u.inB&&!(u.cov&&(u.cov.t==='
 function exitSel(){for(const u of sel())if(u.inB)exitBld(u,u.x-40,u.y)}
 function deploySel(){const s=sel().filter(u=>u.d.indirect);const anyDep=s.some(u=>u.st==='deployed'||u.st==='deploying');
   for(const u of s){if(anyDep){if(u.st==='deployed'||u.st==='deploying'){u.st='packing';u.stT=u.d.packT}}else if(u.st==='travel'){u.dest=null;u.st='deploying';u.stT=u.d.setupT}}}
-function shellSel(){const s=sel().filter(u=>u.d.indirect);const v=s.every(u=>u.shell==='he')?'smoke':'he';for(const u of s)u.shell=v}
+/* sis mermisi olmayan (ör. füze aracı) birimler sis seçemez */
+function shellSel(){const s=sel().filter(u=>u.d.indirect&&u.d.w[0].ammo&&u.d.w[0].ammo.smoke>0);if(!s.length)return;const v=s.every(u=>u.shell==='he')?'smoke':'he';for(const u of s)u.shell=v}
 function autoSel(){const s=sel().filter(u=>u.d.indirect);const v=!s.every(u=>u.auto);for(const u of s)u.auto=v}
 function smokeSel(){for(const u of sel())if(u.d.smokeL)popSmoke(u)}
 function dcToggle(){if(state.dc){state.dc=null}else{const s=sel();if(s.length===1&&!s[0].d.air){state.dc=s[0];state.dc.dest=null;state.dc.focus=null;setArm(false);setMissionArm(false)}}updTip()}
