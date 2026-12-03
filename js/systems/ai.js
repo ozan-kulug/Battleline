@@ -152,7 +152,8 @@ function aiSupport(sd,sqs,main){const f=AIS[sd].focus;if(!f)return;const st=main
     if(q.k==='uav'){const L=dist2(st,f)||1;if(!q.m.some(u=>u.home))sqGo(q,f.x+(st.x-f.x)/L*150,f.y+(st.y-f.y)/L*150,'move','u'+f.n);continue}
     /* dron operatörü cephenin gerisinde, kontrol menzili içinde durur; hedefleri kendisi seçer (systems/drones.js) */
     /* gemi (hazırlık): odak noktasının hizasında nehirde devriye */
-    if(lead.d.naval){const y=clamp(f.y+gauss()*160,80,H-80);sqGo(q,riverX(y),y,'attack','nv'+f.n);continue}
+    /* ağır hasarla onarıma çekilen bot (navRet) onarım bitene kadar cepheye çağrılmaz */
+    if(lead.d.naval){if(lead.navRet)continue;const y=clamp(f.y+gauss()*160,80,H-80);sqGo(q,riverX(y),y,'attack','nv'+f.n);continue}
     if(q.k==='dronop'){sqGo(q,behind(sd,st.x,220),clamp(st.y+gauss()*90,60,H-60),'move','do'+f.n);continue}
     if(q.k==='fpv'){if(main&&main.type==='attack'&&main.ph==='assault')sqGo(q,main.o.x,main.o.y,'attack','fa'+main.id);else sqGo(q,st.x,st.y,'move','fs'+f.n);continue}}}
 function aiMicro(sd){const A=AIS[sd];

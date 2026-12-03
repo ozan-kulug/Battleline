@@ -23,3 +23,8 @@ test('hareket eden araçlar yakıt yakar, üretim tutulan noktalardan gelir',()=
   const tanks=[0,1,2,3].map(i=>{const u=U.spawnSquad(1,ix('tank'),3000,600+i*60).m[0];u.moving=true;return u});
   const f0=state.lgs[1].fuel;Lg.updLogistics(1);assert.ok(Math.abs(state.lgs[1].fuel-(f0+C.LOG.base-4*C.LOG.useHeavy))<1e-9);
   for(const u of tanks)u.moving=false;const o=state.objs.find(x=>x.k==='depot'&&x.x>C.W/2);o.owner=1;Lg.updLogistics(1);assert.ok(state.lgs[1].pf>C.LOG.base)});
+
+test('zarar veren yangında ölen araç düzgün imha edilir (kill): enkaz/kayıp sayımı ve kamyon lojistik kaybı',async()=>{Lg.lgReset();const E=await load('js/systems/economy.js');
+  const t=U.spawnSquad(0,ix('supply'),900,2600).m[0];t.hp=2;state.fires.push({x:t.x,y:t.y,r:40,t:60,int:2,hurt:true});
+  const lost=state.stats.lost[0],f0=state.lgs[0].fuel;E.perSecond();
+  assert.equal(t.dead,1,'kill çağrılmadı');assert.equal(state.stats.lost[0],lost+1);assert.ok(state.lgs[0].fuel<f0,'kamyon yakıt kaybı yok');state.fires=[]});

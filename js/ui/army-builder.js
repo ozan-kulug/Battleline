@@ -63,7 +63,7 @@ function renderList(){const rows=[];
   $('armyRows').innerHTML=tr(rows.length?rows.join(''):'<p class="ab-empty">Henüz birlik seçilmedi.<br>Kategorilerden birlik ekle veya otomatik doldur.</p>')}
 function update(){const chk=checkArmy(ab.list,bud()),left=bud()-chk.cost,cat=ARMYCAT.find(c=>c.k===ab.cat);
   $('armyPts').textContent=tr(`${chk.cost} / ${state.sandbox?'∞':ab.budget}`);$('armyBar').style.width=Math.min(100,chk.cost/bud()*100)+'%';$('armyBudget').hidden=state.sandbox;$('armyTot').classList.toggle('over',chk.cost>ab.budget);
-  $('armyUsed').textContent=tr(`${chk.cost} OP`);$('armyLeft').textContent=tr(`${left} OP`);$('armyLeft').classList.toggle('warn',left<0);$('armyN').textContent=tr(`${ab.list.length} birlik`);
+  $('armyUsed').textContent=tr(`${chk.cost} OP`);$('armyLeft').textContent=tr(`${isFinite(left)?left:'∞'} OP`);$('armyLeft').classList.toggle('warn',left<0);$('armyN').textContent=tr(`${ab.list.length} birlik`);
   for(const b of $('armyBudget').children)b.classList.toggle('on',+b.dataset.b===ab.budget);
   for(const b of $('armyCats').children){const c=ARMYCAT.find(x=>x.k===b.dataset.tab),q=ab.list.filter(k=>c.m.includes(k)).length;b.classList.toggle('on',c===cat);b.querySelector('small').textContent=tr(q?`×${q}`:'')}
   $('armyCatT').textContent=tr(cat.n);$('armyCatS').textContent=tr(`${cat.m.length} birlik türü · çift tıkla veya + ile ekle`);
@@ -71,7 +71,7 @@ function update(){const chk=checkArmy(ab.list,bud()),left=bud()-chk.cost,cat=ARM
     el.hidden=el.dataset.cat!==ab.cat;el.classList.toggle('in',q>0);el.classList.toggle('sel',k===ab.pick);el.classList.toggle('na',!!blk&&!q);
     el.querySelector('.ab-cnt').textContent=tr(q?`×${q}`:'');el.querySelector('[data-rem]').disabled=!q;ad.disabled=!!blk;ad.title=tr(blk||'Orduya ekle')}
   renderInfo();renderList();
-  const m=$('armyMsg'),flash=ab.msg&&performance.now()-ab.msgT<3500;m.textContent=tr(flash?ab.msg:chk.ok?`Hazır · ${left} OP kullanılmadı`:chk.err[0]);m.className=flash||!chk.ok?'warn':'ok';
+  const m=$('armyMsg'),flash=ab.msg&&performance.now()-ab.msgT<3500;m.textContent=tr(flash?ab.msg:chk.ok?(isFinite(left)?`Hazır · ${left} OP kullanılmadı`:'Hazır · sınırsız bütçe (sandbox)'):chk.err[0]);m.className=flash||!chk.ok?'warn':'ok';
   $('armyGo').disabled=!chk.ok;save()}
 /* ---------- eylemler ---------- */
 function add(k){const blk=addBlock(ab.list,k,bud());ab.pick=k;if(blk){ab.msg=blk;ab.msgT=performance.now();setTimeout(update,3600)}else{ab.list.push(k);ab.msg=null}update()}

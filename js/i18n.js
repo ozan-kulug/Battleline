@@ -45,6 +45,12 @@ const PAT=[
  [/Bütçe yetmiyor: ([^"<>]+?) (\d+) OP, kalan (-?\d+) OP/g,'Not enough budget: $1 costs $2 AP, $3 AP left'],
  [/^Bütçe (\d+) OP aşıldı: birlik çıkar veya bütçeyi yükselt$/,'Budget exceeded by $1 AP: remove units or raise the budget'],
  [/^Hazır · (-?\d+) OP kullanılmadı$/,'Ready · $1 AP unused'],
+ /* tr() HTML'i metin ve öznitelik değeri parçalarına ayırır: kalıplar parça düzeyinde */
+ [/^Bir (.+) ekle$/,'Add one $1'],
+ [/^Bir (.+) çıkar$/,'Remove one $1'],
+ [/^(\s*)(.+) arkasında(\s*)$/,'$1Behind $2$3'],
+ [/^Hazır · sınırsız bütçe \(sandbox\)$/,'Ready · unlimited budget (sandbox)'],
+ [/^∞ OP$/,'∞ AP'],
  [/aria-label="Bir ([^"]+) ekle"/g,'aria-label="Add one $1"'],
  [/aria-label="Bir ([^"]+) çıkar"/g,'aria-label="Remove one $1"'],
  [/>([^<>]+) arkasında</g,'>Behind $1<'],
