@@ -89,6 +89,7 @@ Ayrıntı ve test sonuçları: [PROJECT_NOTEBOOK.md](PROJECT_NOTEBOOK.md) · Kur
 | Tomahawk gücü 2× | To verify | Kod: Claude · Test: Antigravity | Kullanıcı isteği (2026-10-31): Tomahawk hasarı 260 → 520 (alan 100, binaya ×5 aynı). Node: düşman fabrikası tek vuruşta 1,00 → 0,34, tank 400 → 66, köprü 1200 → 420 (ağır araç geçemez). Doğrulanacak: Tomahawk birlik/bina/köprü etkisi ve denge. |
 | Kıyıda çıkarma noktası seçimi | To verify | Kod: Claude · Test: Antigravity | Kullanıcı isteği (2026-10-31): Kıyı Cephesi'nde deste başlığındaki 'Çıkarma noktası' düğmesiyle kıyıya tıklanır; kara takviyeleri o satırın denize bakan kıyısından çıkar (varsayılan: rastgele üç şerit). Kıyıda kara yoksa, nehir ağzıysa ya da bina varsa reddedilir; haritada mavi ok ve halka ile gösterilir; sağ tık/Esc iptal; yeni maçta sıfırlanır. Gemiler limana gelmeye devam eder. Doğrulanacak: (1) düğme yalnız kıyı haritasında, maç sırasında; (2) seçilen noktaya takviye çıkışı; (3) geçersiz noktada uyarı; (4) işaret ve TR/EN. |
 | Sandbox modu | To verify | Kod: Claude · Test: Antigravity | Kullanıcı kararı (2026-10-31): yalnız sınırsız KP ve kart. Başlangıç ekranında MOD satırı (Normal/Sandbox; `?sandbox`, tercih hatırlanır). Sandbox: kart çağrısı ve destroyer füzesi KP harcamaz, kart sayısı düşmez, kara takviyesi 3 sn'de gelir; ordu kurma bütçesi sınırsız ve birim başına üst sınır 20 (büyük gemiler dahil); KP göstergesi '∞ KP · SANDBOX'. YZ, zafer/yenilgi ve diğer kurallar değişmez. Doğrulanacak: (1) mod seçimi ve hatırlanması; (2) ordu ekranında bütçe '∞', bütçe düğmeleri gizli; (3) maçta kartlar ve füzeler ücretsiz/sınırsız; (4) Normal modda eski davranış. |
+| Otomatik test seti (`node --test`) | Done | Kod: Claude | 2026-12-03, kullanıcı isteği (testlerin elle yavaş olması). `tests/` altında 8 dosya, 33 test, bağımlılıksız (Node'un kendi test aracı), sahte tarayıcı ortamıyla ~3 sn: harita/köprü/gemi rotası, hasar, dron dalışı, oyun kuralları ve destroyer füzesi, lojistik, çeviri, tempo ve YZ açılışı. 5 ardışık turda 33/33 geçti (kararsız test yok); düzeltme öncesi çeviri dosyasıyla çeviri testi beklendiği gibi kırıldı. Komut: `node --test "tests/*.test.mjs"` (README 'Testler'). Antigravity'nin tarayıcı testleri görünüm, his, kare hızı ve dokunmatiğe odaklanabilir. |
 
 ## Yakın vadeli hedefler
 
@@ -100,6 +101,5 @@ Ayrıntı ve test sonuçları: [PROJECT_NOTEBOOK.md](PROJECT_NOTEBOOK.md) · Kur
 
 - `Proposed` — Kıyı/çıkarma akışı sonrasında füze botu ve büyük ateş destek gemileri gibi ek deniz sınıfları.
 - `Proposed` — Kıyı haritasından bağımsız diğer haritalar veya harita varyasyonları.
-- `Proposed` — Otomatik test altyapısı (şu an yok; ihtiyaç ve kapsam henüz belirlenmedi).
 
 *Not: `Proposed` aşamasındaki fikirlerin kapsamı veya önceliği henüz net değildir. Kullanıcının yön verdiği aşamalar görev tablosunda ayrıca izlenir.*

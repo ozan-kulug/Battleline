@@ -87,6 +87,16 @@ Ordu ekranındaki **SAVAŞA BAŞLA** savaşı hemen açmaz; önce konuşlanma sa
 - `?hizli` konuşlanmayı da atlar.
 Derleme adımı ve bağımlılık yoktur. Yazı tipleri Google Fonts'tan yüklenir; internet yoksa sistem yazı tipine düşer.
 
+## Testler
+
+Otomatik testler `tests/` klasöründe ve Node'un kendi test aracıyla çalışır; bağımlılık ve kurulum gerekmez (Node 22+):
+
+```bash
+node --test "tests/*.test.mjs"
+```
+
+Oyun modülleri sahte bir tarayıcı ortamında (`tests/helpers/env.mjs`, çizim yapılmaz) yüklenir; tam set ~3 sn sürer. Kapsam: haritalar, köprü ve gemi rotaları (`map`, `bridges`), dron ve uçak mühimmatı hasarı (`damage`), kamikaze dron dalışı (`drones`), KP/kart/sandbox, büyük gemi sınırları, destroyer füzesi ve nokta geliri (`rules`), lojistik (`logistics`), İngilizce çeviri (`i18n`), hızlar, ele geçirme süresi ve YZ açılış evresi (`tempo`). Görünüm, his, kare hızı ve dokunmatik testleri tarayıcıda yapılır (Antigravity). Bir değeri bilinçli değiştirdiğinde ilgili testin beklentisini de güncelle.
+
 ## Dosya yapısı
 
 ```
