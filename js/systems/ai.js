@@ -1,6 +1,6 @@
 /* systems/ai.js — Düşman yapay zekâsı: hafıza, nokta değerlendirmesi, görevler, saldırı aşamaları, destek birlikleri, satın alma, hava. */
 import {state} from '../state.js';
-import {AIDIF,COMBAT,DMG,ECON,H,PI,SQUADS,T,TAU,W,ZK,riverX} from '../config.js';
+import {AIDIF,AIPACE,COMBAT,DMG,ECON,H,PI,SQUADS,T,TAU,W,ZK,riverX} from '../config.js';
 import {assignRunFor,launch} from './air.js';
 import {brLoss,ends,nearEnd,orderRepair} from './bridges.js';
 import {zoneInt} from './zones.js';
@@ -67,8 +67,8 @@ function runAttack(sd,t){const o=t.o;
     const px=-(t.stage.y-o.y),py=t.stage.x-o.x,L=Math.hypot(px,py)||1;
     t.sqs.forEach((q,i)=>{const off=(i-(t.sqs.length-1)/2)*70,p=sqPos(q),far=dist2(p,t.stage)>700&&enemyNear(sd,t.stage.x,t.stage.y,500)<50;sqGo(q,t.stage.x+px/L*off,t.stage.y+py/L*off,far?'fast':'move','g'+t.id)});
     const ready=t.sqs.filter(q=>dist2(sqPos(q),t.stage)<260).reduce((a,q)=>a+sqStr(q),0);
-    if(t.sqs.length&&(ready>=t.need*.85||(state.time-t.t0>75&&ready>=t.need*.55))){t.ph='prep';t.pt=state.time;t.prep=R()<AIDIF[state.aiDiff].coord?aiPrep(sd,t):false}
-    else if(state.time-t.t0>140){o.cool[sd]=state.time+60;t.done=1;for(const q of t.sqs){q.task=null;q.go=null}}
+    if(t.sqs.length&&(ready>=t.need*.85||(state.time-t.t0>75*AIPACE&&ready>=t.need*.55))){t.ph='prep';t.pt=state.time;t.prep=R()<AIDIF[state.aiDiff].coord?aiPrep(sd,t):false}
+    else if(state.time-t.t0>140*AIPACE){o.cool[sd]=state.time+60;t.done=1;for(const q of t.sqs){q.task=null;q.go=null}}
     if(sd===1&&!AIS[sd].warn.has(t.id)&&t.sqs.some(q=>q.m.some(u=>state.vis[0].has(u.id)))){AIS[sd].warn.add(t.id);log(`İstihbarat: düşman ${o.n} noktası önünde toplanıyor`,'bad')}
     return}
   if(t.ph==='prep'){if(state.time-t.pt>(t.prep?9:1.5)){t.ph='assault';t.s0=Math.max(1,str);t.at=state.time}return}
@@ -79,7 +79,7 @@ function runAttack(sd,t){const o=t.o;
     else if(q.k==='mech'&&lead.cargo&&lead.cargo.length){q.unloadAt={x:o.x+ux*(o.r+110),y:o.y+uy*(o.r+110)};sqGo(q,q.unloadAt.x,q.unloadAt.y,'move','a'+t.id)}
     else{const back=lead.key==='tank'?o.r*.9:o.r*.45,j=gauss()*60;sqGo(q,o.x+ux*back+px*j,o.y+uy*back+py*j,'attack','a'+t.id)}}
   if(str<t.s0*.45&&o.eS[sd]>str*.8){o.cool[sd]=state.time+70;t.done=1;for(const q of t.sqs){q.task=null;q.ret=1;retreatSq(sd,q)}if(sd===1&&t.sqs.some(q=>q.m.some(u=>state.vis[0].has(u.id))))log(`Düşmanın ${o.n} taarruzu püskürtüldü, geri çekiliyorlar`,'good')}
-  else if(state.time-t.at>180){o.cool[sd]=state.time+40;t.done=1;for(const q of t.sqs){q.task=null;q.go=null}}}
+  else if(state.time-t.at>180*AIPACE){o.cool[sd]=state.time+40;t.done=1;for(const q of t.sqs){q.task=null;q.go=null}}}
 function runDefend(sd,t){const o=t.o;
   if(o.owner!==sd){t.type='attack';t.ph='gather';t.t0=state.time;t.stage=stagePt(sd,o);t.need=Math.max(300,o.eS[sd]*1.6);for(const q of t.sqs)q.go=null;return}
   if(o.eS[sd]<40){t.calm=(t.calm||0)+1;if(t.calm>6){t.done=1;t.sqs.forEach((q,i)=>{q.task=null;q.go=null;if(i===0&&q.m[0].d.inf)q.gar=o})}return}else t.calm=0;
@@ -91,6 +91,8 @@ function placeIndirect(sd,u,o){if(!o||u.mission||u.dest||u.st==='packing'||u.st=
   if(pts.some(inR)||hot){if(u.st==='travel')u.wantDeploy=true;return}
   if(state.time-(u.relT||-99)<45)return;u.relT=state.time;
   const tgt=pts.reduce((a,b)=>dist2(a,u)<dist2(b,u)?a:b);const x=behind(sd,tgt.x,w.r*.6),y=clamp(tgt.y+gauss()*100,60,H-60);giveMove(u,x,y,'move');u.wantDeploy=true}
+/* açılış evresi: AIDIF.open saniye dolmadan YZ yalnızca kendi yarısındaki noktaları hedefler */
+const openOK=(sd,o)=>state.time>=AIDIF[state.aiDiff].open||(sd?o.x>W/2:o.x<W/2);
 function aiPlan(sd){const A=AIS[sd],en=1-sd;evalObjs(sd);
   const pts=[0,0];for(const o of state.objs)if(o.owner>=0)pts[o.owner]+=ZK[o.k].pts;
   A.posture=(state.tickets[sd]<state.tickets[en]-40||pts[sd]<pts[en])?'agg':(state.tickets[sd]>state.tickets[en]+80&&pts[sd]>pts[en])?'def':'bal';
@@ -98,7 +100,7 @@ function aiPlan(sd){const A=AIS[sd],en=1-sd;evalObjs(sd);
   mergeSquads(sd,sqs);sqs=sqs.filter(q=>q.m.length);
   A.tasks=A.tasks.filter(t=>!t.done);for(const t of A.tasks)t.sqs=t.sqs.filter(q=>state.squads.has(q.id)&&q.m.length&&q.task===t);
   for(const q of sqs){if(!COMBAT.has(q.k))continue;if(!q.max)q.max=q.m.length;const lead=q.m[0];
-    if(q.ret){const ok=lead.d.inf?(q.m.reduce((a,u)=>a+u.sup,0)/q.m.length<30&&q.m.every(u=>!u.dest)):(lead.hp>lead.d.hp*.7);if(ok||state.time-(q.goT||0)>90){q.ret=0;if(!ok||sqBroken(q))q.worn=1}continue}
+    if(q.ret){const ok=lead.d.inf?(q.m.reduce((a,u)=>a+u.sup,0)/q.m.length<30&&q.m.every(u=>!u.dest)):(lead.hp>lead.d.hp*.7);if(ok||state.time-(q.goT||0)>90*AIPACE){q.ret=0;if(!ok||sqBroken(q))q.worn=1}continue}
     if(q.worn&&!sqBroken(q))q.worn=0;
     if(!q.worn&&sqBroken(q)){leaveTask(q);q.ret=1;retreatSq(sd,q)}}
   for(const q of sqs)if(q.gar&&q.gar.owner!==sd)q.gar=null;
@@ -106,10 +108,10 @@ function aiPlan(sd){const A=AIS[sd],en=1-sd;evalObjs(sd);
   for(const t of A.tasks)if(t.type==='defend'){t.need=t.o.eS[sd]*1.25;t.def=t.need-t.o.oS[sd]}
   const cmb=sqs.filter(q=>COMBAT.has(q.k)&&!q.ret),freeStr=cmb.filter(q=>!q.task&&!q.gar).reduce((a,q)=>a+sqStr(q),0),nAtt=Math.min(3,{def:1,bal:1,agg:2}[A.posture]+Math.floor(freeStr/900));
   const cx=cmb.length?cmb.reduce((a,q)=>a+sqPos(q).x,0)/cmb.length:baseX(sd),cy=cmb.length?cmb.reduce((a,q)=>a+sqPos(q).y,0)/cmb.length:H/2;
-  {let ez=A.tasks.filter(t=>t.easy).length;for(const o of state.objs.filter(o=>o.owner<0&&o.eS[sd]<40&&o.cool[sd]<=state.time&&!A.tasks.some(t=>t.o===o)).sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy))){
+  {let ez=A.tasks.filter(t=>t.easy).length;for(const o of state.objs.filter(o=>o.owner<0&&o.eS[sd]<40&&o.cool[sd]<=state.time&&openOK(sd,o)&&!A.tasks.some(t=>t.o===o)).sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy))){
     if(ez>=3)break;A.tasks.push({id:A.tid++,o,type:'attack',easy:1,ph:'assault',sqs:[],t0:state.time,at:state.time,stage:stagePt(sd,o),need:150});ez++}}
   const freeN=cmb.filter(q=>!q.task&&!q.gar&&!q.worn).length;
-  for(let k=A.tasks.filter(t=>t.type==='attack'&&!t.easy).length;k<(freeN?nAtt:0);k++){let best=null,bs=-1e9;for(const o of state.objs){if(o.owner===sd||o.cool[sd]>state.time||A.tasks.some(t=>t.o===o))continue;const z=ZK[o.k];
+  for(let k=A.tasks.filter(t=>t.type==='attack'&&!t.easy).length;k<(freeN?nAtt:0);k++){let best=null,bs=-1e9;for(const o of state.objs){if(o.owner===sd||o.cool[sd]>state.time||!openOK(sd,o)||A.tasks.some(t=>t.o===o))continue;const z=ZK[o.k];
       const sc=z.v*130+z.inc*25+(o.owner===en?70:0)-o.eS[sd]*.55-Math.hypot(o.x-cx,o.y-cy)*.12+R()*40;if(sc>bs){bs=sc;best=o}}
     if(!best)break;const easy=best.owner<0&&best.eS[sd]<40;A.tasks.push({id:A.tid++,o:best,type:'attack',ph:easy?'assault':'gather',sqs:[],t0:state.time,at:state.time,stage:stagePt(sd,best),need:easy?150:Math.max(300,best.eS[sd]*1.8)})}
   for(const q of sqs)if(q.worn&&!q.gar&&!q.task){const o=state.objs.filter(o=>o.owner===sd&&!sqs.some(x=>x.gar===o)).sort((a,b)=>dist2(a,sqPos(q))-dist2(b,sqPos(q)))[0];if(o)q.gar=o}

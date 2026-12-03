@@ -11,12 +11,14 @@ import {UH,UHW,buildHash,uhash} from './spatial.js';
 import {flying,turnTurret} from './units.js';
 import {R,angDiff,clamp,gauss,segInfo} from '../utils/helpers.js';
 import {exitBld} from '../world/buildings.js';
+import {fuelF} from './logistics.js';
 import {effStance} from '../world/cover.js';
 import {brPass,bridgeOn,buildingAt,cellAt,coversNear,elevAt,isWater,landP,navSnap,shipAt} from '../world/terrain.js';
 
 /* ---------- güncelleme ---------- */
 /* hasarlı köprü (DMG.brHeavy altı) üstünde araçlar yavaşlar */
-function terrSpeed(u){const s=terrSpeed0(u);if(u.d.naval||u.d.air||u.d.inf)return s;const b=bridgeOn(u.x,u.y);return b&&!b.dead&&b.hp<b.max*DMG.brHeavy?s*DMG.brSlow:s}
+/* yakıt sıkıntısında araç ve gemiler yavaşlar, yakıt bitince durur (fuelF) */
+function terrSpeed(u){let s=terrSpeed0(u);if(u.d.air||u.d.inf)return s;s*=Math.max(.15,fuelF(u.side));if(u.d.naval)return s;const b=bridgeOn(u.x,u.y);return b&&!b.dead&&b.hp<b.max*DMG.brHeavy?s*DMG.brSlow:s}
 /* geçemediği hasarlı köprüye girmeye çalışıyor mu (zaten üstündeyse inebilir) */
 const brStop=(u,ox,oy)=>{if(u.d.naval||u.d.inf)return false;const b=bridgeOn(u.x,u.y);return!!b&&!brPass(b,u.d)&&bridgeOn(ox,oy)!==b};
 function terrSpeed0(u){if(u.d.naval)return shipAt(u.d,u.x,u.y,2)?1:.1;const c=cellAt(u.x,u.y);if(u.d.inf)return c===T.ROAD?1.1:c===T.CONC?1.05:c===T.FOREST?.75:c===T.TOWN?.9:c===T.FORD?.45:c===T.SWAMP?.6:c===T.WATER?.3:1;
@@ -41,7 +43,7 @@ function moveUnit(u,dt){u.moving=false;if(u.inB||!u.dest)return;
   if(u.trk>0)return;
   if(u.pathFor!==u.dest){u.pathFor=u.dest;u.path=u.d.naval?(findPath(u,u.dest.x,u.dest.y)||[]):routeFor(u,u.dest.x,u.dest.y);u.prog=null;u.wbTry=0;
     if(u.d.inf&&!u.enterB&&buildingAt(u.dest.x,u.dest.y)){const b=buildingAt(u.dest.x,u.dest.y),cx=b.x+b.w/2,cy=b.y+b.h/2,dx=u.x-cx,dy=u.y-cy,sc=Math.min((b.w/2+8)/Math.max(Math.abs(dx),1e-3),(b.h/2+8)/Math.max(Math.abs(dy),1e-3));u.dest={x:cx+dx*sc,y:cy+dy*sc};u.pathFor=u.dest}}
-  {const dd=Math.hypot(u.dest.x-u.x,u.dest.y-u.y);if(dd<18&&u.prog&&state.time-u.prog.t>1.2&&!u.enterB&&!u.board&&!u.crewTo){u.dest=null;u.prog=null;return}const tq=u.path&&u.path.length?u.path[0]:u.dest,dq=Math.hypot(tq.x-u.x,tq.y-u.y);if(!u.prog||u.prog.q!==tq||dq<u.prog.d-10){u.prog={d:dq,t:state.time,q:tq}}else if(state.time-u.prog.t>2&&!(u.sup>65)&&!(u.mode==='attack'&&u.sees.length)){u.prog={d:dq,t:state.time,q:tq};if(state.time-(u.pfT||-9)>4){u.pfT=state.time;const pth=findPath(u,u.dest.x,u.dest.y);if(pth&&pth.length)u.path=pth;else if(u.d.inf){u.x+=gauss()*6;u.y+=gauss()*6}}}}
+  {const dd=Math.hypot(u.dest.x-u.x,u.dest.y-u.y);if(dd<18&&u.prog&&state.time-u.prog.t>1.2&&!u.enterB&&!u.board&&!u.crewTo){u.dest=null;u.prog=null;return}const tq=u.path&&u.path.length?u.path[0]:u.dest,dq=Math.hypot(tq.x-u.x,tq.y-u.y);if(!u.prog||u.prog.q!==tq||dq<u.prog.d-Math.min(10,u.d.sp*.8)){u.prog={d:dq,t:state.time,q:tq}}else if(state.time-u.prog.t>2&&!(u.sup>65)&&!(u.mode==='attack'&&u.sees.length)){u.prog={d:dq,t:state.time,q:tq};if(state.time-(u.pfT||-9)>4){u.pfT=state.time;const pth=findPath(u,u.dest.x,u.dest.y);if(pth&&pth.length)u.path=pth;else if(u.d.inf){u.x+=gauss()*6;u.y+=gauss()*6}}}}
   let tg=u.dest;if(u.path&&u.path.length){if(Math.hypot(u.path[0].x-u.x,u.path[0].y-u.y)<18)u.path.shift();if(u.path.length)tg=u.path[0]}
   const dx=tg.x-u.x,dy=tg.y-u.y,d=Math.hypot(dx,dy);
   if(tg===u.dest&&d<5){if(u.d.inf&&!blockedAt(u.dest.x,u.dest.y,u)){u.x=u.dest.x;u.y=u.dest.y}u.dest=null;return}

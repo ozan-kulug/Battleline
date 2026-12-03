@@ -1,8 +1,9 @@
 /* systems/air.js — Hava: helikopter, dron, uçak uçuşu, saldırı koşusu, hava-hava ve SEAD otomatikleri. */
 import {state} from '../state.js';
-import {AW,H,PI,SQUADS,W} from '../config.js';
+import {AW,H,LOG,PI,SQUADS,W} from '../config.js';
 import {damage,fireMissile,hurtB,inRange,kill,splashDmg,suppress} from './combat.js';
 import {manualFor,opDroneTick} from './drones.js';
+import {fuelF,lgUse} from './logistics.js';
 import {explode} from './effects.js';
 import {flying,giveMove,inBase,mkUnit,unloadHeli} from './units.js';
 import {log} from '../ui/feedback.js';
@@ -17,7 +18,7 @@ function moveHeli(u,dt){u.moving=false;
   if(!u.dest)return;
   const dx=u.dest.x-u.x,dy=u.dest.y-u.y,d=Math.hypot(dx,dy);if(d<6){u.dest=null;return}
   if(u.mode==='attack'&&u.sees.some(e=>e.hp>0&&inRange(u,e)))return;
-  const wa=Math.atan2(dy,dx);u.a+=clamp(angDiff(wa,u.a),-(u.d.drone?6:3)*dt,(u.d.drone?6:3)*dt);const s=Math.min(d,u.d.sp*(u.alt==='high'&&!u.d.drone?1.35:1)*(u.kTgt?1.3:1)*dt);u.x+=Math.cos(wa)*s;u.y+=Math.sin(wa)*s;u.moving=true}
+  const wa=Math.atan2(dy,dx);u.a+=clamp(angDiff(wa,u.a),-(u.d.drone?6:3)*dt,(u.d.drone?6:3)*dt);const s=Math.min(d,u.d.sp*(u.alt==='high'&&!u.d.drone?1.35:1)*(u.kTgt?1.3:1)*(u.d.drone?1:Math.max(.15,fuelF(u.side)))*dt);u.x+=Math.cos(wa)*s;u.y+=Math.sin(wa)*s;u.moving=true}
 /* dronlar: batarya biter, üste şarj olur; kamikaze dron hedefe dalar */
 function updDrone(u,dt){u.alt='high';if(u.bat==null)u.bat=u.d.bat;
   if(inBase(u)&&!u.moving){u.bat=Math.min(u.d.bat,u.bat+12*dt);if(u.home&&u.bat>=u.d.bat)u.home=false}else u.bat-=dt;
@@ -32,7 +33,8 @@ function updDrone(u,dt){u.alt='high';if(u.bat==null)u.bat=u.d.bat;
   if(u.kTgt){const t=u.kTgt,d=Math.hypot(t.x-u.x,t.y-u.y);u.home=false;u.dest={x:t.x,y:t.y};u.mode='move';u.queue=[];
     if(d<14){state.curSrc=u.id;explode(t.x,t.y,.55);if(t.inB)hurtB(t.inB,80,.2);damage(t,AW.fpv,t.x,t.y-40,1);splashDmg(t.x,t.y,AW.fpvFrag,u.side,false,t);suppress(t.x,t.y,50,70,u.side);u.gone=true;u.sel=false;return true}}
   return false}
-function launch(e){if(e.st!=='ready')return null;const side=e.side,y=clamp(H/2+gauss()*800,150,H-150),S=SQUADS.find(q=>q.plane===e.key);
+/* kalkış LOG.sortie yakıt ister; yetersizse uçak bekler */
+function launch(e){if(e.st!=='ready')return null;if(fuelF(e.side)<1&&state.lgs[e.side].fuel<LOG.sortie){if(e.side===0)log('Yakıt yetersiz: uçak kalkamıyor','bad');return null}lgUse(e.side,'fuel',LOG.sortie);const side=e.side,y=clamp(H/2+gauss()*800,150,H-150),S=SQUADS.find(q=>q.plane===e.key);
   const u=mkUnit(side,e.key,side?W+260:-260,y,null,S.cost);u.ab=e;u.a=u.ta=side?PI:0;u.loiter={x:side?W-650:650,y};e.st='air';e.u=u;
   if(side===0)log(`${u.d.n} kalkış yaptı`,'good');return u}
 function steerTo(u,ang,dt){const tr=u.d.turn*(u.burn?.8:1)*dt;u.a+=clamp(angDiff(ang,u.a),-tr,tr)}

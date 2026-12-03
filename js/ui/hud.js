@@ -2,7 +2,7 @@
 import {state} from '../state.js';
 import {tr} from '../i18n.js';
 import {clampCam} from '../camera.js';
-import {DEF,ECON,MAP,SQUADS,ZK} from '../config.js';
+import {DEF,ECON,LOG,MAP,SQUADS,ZK} from '../config.js';
 import {cam} from '../state.js';
 import {launch} from '../systems/air.js';
 import {droneModeToggle,sel,setLzArm} from '../systems/orders.js';
@@ -18,6 +18,7 @@ function updAB(){const list=state.airbase[0].filter(e=>e.st!=='lost'),el=$('abp'
     return `<div class="abr${e.st==='air'?' air':''}" data-sel="${e.id}"><b>${d.n}</b><small>${st}</small>${e.st==='ready'?`<button class="btn" type="button" data-ab="${e.id}">Kalkış</button>`:''}</div>`}).join('');
   const l=$('abl');if(l.dataset.h!==h){l.innerHTML=tr(h);l.dataset.h=h}}
 function updUI(){{const b=$('dmBtn'),has=state.units.some(u=>u.side===0&&(u.d.dronOp||u.d.fpv)&&u.hp>0&&!u.gone);b.hidden=!has;if(has){const t=tr(state.droneManual?'Dronlar: Oyuncu':'Dronlar: Operatör');if(b.textContent!==t)b.textContent=t;b.classList.toggle('on',state.droneManual)}}{const b=$('lzBtn'),on=!!MAP.coast&&state.matchOn&&!state.over;b.hidden=!on;if(on){b.classList.toggle('on',state.lzArm||!!state.lz);const t=tr(state.lzArm?'Çıkarma: kıyıya tıkla':'Çıkarma noktası');if(b.textContent!==t)b.textContent=t}}
+  {const g=state.lgs&&state.lgs[0];if(g){const cl=v=>v<=0?'out':v<LOG.low?'lo':'',h=`<span class="${cl(g.fuel)}">${tr('Yakıt')} ${Math.floor(g.fuel)}</span> · <span class="${cl(g.ammo)}">${tr('Mühimmat')} ${Math.floor(g.ammo)}</span>`,el=$('lgs');if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.title=tr(`Yakıt üretimi +${Math.round(g.pf*60)}/dk · Mühimmat üretimi +${Math.round(g.pa*60)}/dk · ${LOG.low} altında sıkıntı: araçlar yavaşlar, ikmal kısılır, uçak ve takviye gecikir`)}}}
   $('kp').textContent=state.sandbox?tr('∞ KP · SANDBOX'):tr(`${Math.floor(state.money[0])} / ${ECON.cap} KP`);$('kp').classList.toggle('full',!state.sandbox&&state.money[0]>=ECON.cap-.5);updAB();
   $('eta').textContent=tr(state.pending[0].length?'Yolda: '+state.pending[0].map(q=>`${SQUADS[q.idx].n} ${Math.ceil(q.t)} sn`).join(' · '):'');
   for(const [b,S] of cards){const ix=SQUADS.indexOf(S),av=state.avail[0][ix],ok=state.sandbox||(state.money[0]>=S.cost&&av>0);b.querySelector('.av').textContent=state.sandbox?'×∞':`×${av}`;b.setAttribute('aria-disabled',ok?'false':'true');b.querySelector('.fill').style.width=(state.sandbox?100:Math.min(100,state.money[0]/S.cost*100))+'%'}

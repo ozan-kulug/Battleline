@@ -10,24 +10,26 @@ const TAU=PI*2;
 const T={GRASS:0,FOREST:1,TOWN:2,ROAD:3,FIELD:4,WATER:5,FORD:6,SWAMP:7,CONC:8,BURNT:9};
 const FINE=matchMedia('(pointer:fine)').matches;
 const COL=[{hull:'#46657f',tur:'#5b819f',dark:'#1d2a35',ring:'#62a6e6',lt:'#9fcaf2'},{hull:'#82463c',tur:'#a05a4c',dark:'#341a16',ring:'#e2584b',lt:'#f2958a'},{hull:'#666861',tur:'#7a7c74',dark:'#2c2d29',ring:'#9a9c94',lt:'#b4b6ad'},{hull:'#2d2a25',tur:'#37332d',dark:'#141310',ring:'#555',lt:'#4a463f'}];
+/* hızlar (sp, m/sn; 1 birim = 1 m): kara birimleri, gemiler ve dronlar gerçek hızlarının yaklaşık 3 katı (oyun zamanı sıkıştırılmış; oranlar gerçekçi:
+   piyade ~5, tank ~27, ZMA ~33 arazide, yolda araç ×1,35). Uçak ve helikopterler harita küçük olduğundan gerçeğe yakın tutuldu */
 const DEF={
- rifle:{n:'Tüfekçi',tag:'TÜF',hp:20,sp:34,vis:400,inf:1,gren:2,w:[{n:'Piyade tüfeği',r:270,dmg:9,ap:0,rl:1.2,acc:.42,k:'rifle',sup:5}]},
- mg:{n:'Makineli Tüfekçi',tag:'MAK',hp:22,sp:28,vis:400,inf:1,w:[{n:'Makineli tüfek',r:340,dmg:6,ap:0,rl:.14,acc:.17,k:'mg',sup:9,proneBonus:1.8}]},
- rpg:{n:'Roketatarcı',tag:'RKT',hp:20,sp:32,vis:380,inf:1,w:[{n:'Roketatar',r:230,dmg:120,ap:11,rl:5,acc:.5,k:'rpg',pen:'heat',ammo:5,soft:.35,splash:18,sup:25,anti:1},{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
- atgm:{n:'Güdümlü Füze Atıcı',tag:'GFA',hp:20,sp:26,vis:420,inf:1,w:[{n:'Güdümlü füze',r:420,dmg:140,ap:14,rl:7,acc:.75,k:'atgm',pen:'heat',ammo:4,soft:.3,stat:1,anti:1,sup:25},{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
- scout:{n:'Keşifçi',tag:'KŞF',hp:20,sp:42,vis:680,inf:1,stealth:1,w:[{n:'Karabina',r:240,dmg:8,ap:0,rl:1.1,acc:.42,k:'rifle',sup:4}]},
- sniper:{n:'Keskin Nişancı',tag:'KNŞ',hp:20,sp:34,vis:600,inf:1,stealth:1,w:[{n:'Keskin nişancı tüfeği',r:520,dmg:22,ap:0,rl:4,acc:.72,k:'snipe',sup:30,stat:1}]},
- mortar:{n:'Havancı',tag:'HVN',hp:20,sp:28,vis:360,inf:1,indirect:1,setupT:2.5,packT:1.5,trav:3,w:[{n:'81 mm havan',r:950,min:120,dmg:45,ap:3,rl:3.5,k:'mortar',splash:45,soft:1,sup:45,ammo:{he:18,smoke:6},scat:26,spd:380,base:1.4}]},
- ifv:{n:'Zırhlı Muharebe Aracı',tag:'ZMA',hp:240,stab:.65,crew:2,cap:6,sp:72,vis:460,aF:4,aS:3,aR:2,turn:2.2,ts:2.6,veh:1,smokeL:2,w:[{n:'25 mm top',r:350,dmg:15,ap:3,rl:.5,acc:.45,k:'auto',pen:'ke',ammo:150,sup:12},{n:'Eş eksenli makineli',r:300,dmg:5,ap:0,rl:.2,acc:.3,k:'mg',sup:8}]},
- tank:{n:'Ana Muharebe Tankı',tag:'TNK',hp:400,stab:.85,aps:3,era:{F:2,S:2},crew:3,sp:56,vis:420,aF:10,aS:6,aR:4,turn:1.4,ts:1.7,veh:1,smokeL:2,w:[{n:'120 mm top',r:440,dmg:120,ap:13,rl:4,acc:.7,k:'gun',pen:'ke',ammo:36,soft:.7,splash:22,sup:40,anti:1},{n:'Makineli tüfek',r:300,dmg:5,ap:0,rl:.2,acc:.3,k:'mg',sup:8}]},
+ rifle:{n:'Tüfekçi',tag:'TÜF',hp:20,sp:5,vis:400,inf:1,gren:2,w:[{n:'Piyade tüfeği',r:270,dmg:9,ap:0,rl:1.2,acc:.42,k:'rifle',sup:5}]},
+ mg:{n:'Makineli Tüfekçi',tag:'MAK',hp:22,sp:4.1,vis:400,inf:1,w:[{n:'Makineli tüfek',r:340,dmg:6,ap:0,rl:.14,acc:.17,k:'mg',sup:9,proneBonus:1.8}]},
+ rpg:{n:'Roketatarcı',tag:'RKT',hp:20,sp:4.7,vis:380,inf:1,w:[{n:'Roketatar',r:230,dmg:120,ap:11,rl:5,acc:.5,k:'rpg',pen:'heat',ammo:5,soft:.35,splash:18,sup:25,anti:1},{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
+ atgm:{n:'Güdümlü Füze Atıcı',tag:'GFA',hp:20,sp:3.8,vis:420,inf:1,w:[{n:'Güdümlü füze',r:420,dmg:140,ap:14,rl:7,acc:.75,k:'atgm',pen:'heat',ammo:4,soft:.3,stat:1,anti:1,sup:25},{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
+ scout:{n:'Keşifçi',tag:'KŞF',hp:20,sp:6.2,vis:680,inf:1,stealth:1,w:[{n:'Karabina',r:240,dmg:8,ap:0,rl:1.1,acc:.42,k:'rifle',sup:4}]},
+ sniper:{n:'Keskin Nişancı',tag:'KNŞ',hp:20,sp:5,vis:600,inf:1,stealth:1,w:[{n:'Keskin nişancı tüfeği',r:520,dmg:22,ap:0,rl:4,acc:.72,k:'snipe',sup:30,stat:1}]},
+ mortar:{n:'Havancı',tag:'HVN',hp:20,sp:4.1,vis:360,inf:1,indirect:1,setupT:2.5,packT:1.5,trav:3,w:[{n:'81 mm havan',r:950,min:120,dmg:45,ap:3,rl:3.5,k:'mortar',splash:45,soft:1,sup:45,ammo:{he:18,smoke:6},scat:26,spd:380,base:1.4}]},
+ ifv:{n:'Zırhlı Muharebe Aracı',tag:'ZMA',hp:240,stab:.65,crew:2,cap:6,sp:33,vis:460,aF:4,aS:3,aR:2,turn:2.2,ts:2.6,veh:1,smokeL:2,w:[{n:'25 mm top',r:350,dmg:15,ap:3,rl:.5,acc:.45,k:'auto',pen:'ke',ammo:150,sup:12},{n:'Eş eksenli makineli',r:300,dmg:5,ap:0,rl:.2,acc:.3,k:'mg',sup:8}]},
+ tank:{n:'Ana Muharebe Tankı',tag:'TNK',hp:400,stab:.85,aps:3,era:{F:2,S:2},crew:3,sp:27,vis:420,aF:10,aS:6,aR:4,turn:1.4,ts:1.7,veh:1,smokeL:2,w:[{n:'120 mm top',r:440,dmg:120,ap:13,rl:4,acc:.7,k:'gun',pen:'ke',ammo:36,soft:.7,splash:22,sup:40,anti:1},{n:'Makineli tüfek',r:300,dmg:5,ap:0,rl:.2,acc:.3,k:'mg',sup:8}]},
  /* hassas füze aracı: topçu altyapısıyla (mevzilenme, ateş görevi, karşı batarya) çalışır; dsc: mesafeye bağlı dağılım (obüs .03), bld: binaya hasar çarpanı */
- hfa:{n:'Hassas Füze Aracı',tag:'HFA',hp:170,sp:62,vis:300,aF:1,aS:1,aR:1,turn:1.4,veh:1,indirect:1,setupT:6,packT:4,trav:.8,w:[{n:'Güdümlü füze',r:3200,min:500,dmg:180,ap:8,rl:10,k:'arty',splash:70,soft:1.2,sup:80,ammo:{he:6,smoke:0},scat:12,dsc:.006,spd:900,base:1.5,bld:3}]},
- arty:{n:'155 mm Obüs',tag:'OBS',hp:150,sp:40,vis:280,aF:1,aS:1,aR:1,turn:1.2,veh:1,indirect:1,setupT:5,packT:3,trav:.6,w:[{n:'155 mm obüs',r:1700,min:350,dmg:110,ap:6,rl:7,k:'arty',splash:80,soft:1.2,sup:70,ammo:{he:24,smoke:8},scat:55,spd:450,base:2.2}]},
- supply:{n:'İkmal Kamyonu',tag:'İKM',hp:120,sp:68,vis:300,aF:1,aS:1,aR:1,turn:2,veh:1,supply:1,w:[]},
- crew:{n:'Mürettebat',tag:'MÜR',hp:16,sp:36,vis:380,inf:1,w:[{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
- manpads:{n:'Omuzdan Füze Atıcı',tag:'OAF',hp:20,sp:30,vis:420,inf:1,w:[{n:'Omuzdan atılan füze',k:'irm',aaOnly:1,rLow:560,rHigh:0,dmg:100,pk:.62,rl:5,ammo:2,msp:620,stat:1},{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
- shorad:{n:'Kısa Menzilli Hava Savunma',tag:'KMH',hp:200,stab:.6,crew:2,sp:62,vis:460,aF:3,aS:2,aR:2,turn:2,ts:3,veh:1,w:[{n:'35 mm uçaksavar topu',r:480,dmg:12,ap:3,rl:.12,acc:.32,k:'flak',pen:'ke',ammo:400,sup:12},{n:'Kızılötesi füze',k:'irm',aaOnly:1,rLow:950,rHigh:950,dmg:110,pk:.72,rl:2.5,ammo:8,msp:680}]},
- sam:{n:'Orta Menzilli Hava Savunma',tag:'OMH',hp:150,sp:50,vis:300,aF:1,aS:1,aR:1,turn:1.4,ts:2,veh:1,radar:1,w:[{n:'Radar güdümlü füze',k:'sam',aaOnly:1,rLow:850,rHigh:1800,dmg:140,pk:.75,rl:4,ammo:6,msp:780,needRadar:1}]},
+ hfa:{n:'Hassas Füze Aracı',tag:'HFA',hp:170,sp:33,vis:300,aF:1,aS:1,aR:1,turn:1.4,veh:1,indirect:1,setupT:6,packT:4,trav:.8,w:[{n:'Güdümlü füze',r:3200,min:500,dmg:180,ap:8,rl:10,k:'arty',splash:70,soft:1.2,sup:80,ammo:{he:6,smoke:0},scat:12,dsc:.006,spd:900,base:1.5,bld:3}]},
+ arty:{n:'155 mm Obüs',tag:'OBS',hp:150,sp:24,vis:280,aF:1,aS:1,aR:1,turn:1.2,veh:1,indirect:1,setupT:5,packT:3,trav:.6,w:[{n:'155 mm obüs',r:1700,min:350,dmg:110,ap:6,rl:7,k:'arty',splash:80,soft:1.2,sup:70,ammo:{he:24,smoke:8},scat:55,spd:450,base:2.2}]},
+ supply:{n:'İkmal Kamyonu',tag:'İKM',hp:120,sp:30,vis:300,aF:1,aS:1,aR:1,turn:2,veh:1,supply:1,w:[]},
+ crew:{n:'Mürettebat',tag:'MÜR',hp:16,sp:5.3,vis:380,inf:1,w:[{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
+ manpads:{n:'Omuzdan Füze Atıcı',tag:'OAF',hp:20,sp:4.4,vis:420,inf:1,w:[{n:'Omuzdan atılan füze',k:'irm',aaOnly:1,rLow:560,rHigh:0,dmg:100,pk:.62,rl:5,ammo:2,msp:620,stat:1},{n:'Tabanca',r:150,dmg:5,ap:0,rl:1.2,acc:.35,k:'rifle',sup:2}]},
+ shorad:{n:'Kısa Menzilli Hava Savunma',tag:'KMH',hp:200,stab:.6,crew:2,sp:33,vis:460,aF:3,aS:2,aR:2,turn:2,ts:3,veh:1,w:[{n:'35 mm uçaksavar topu',r:480,dmg:12,ap:3,rl:.12,acc:.32,k:'flak',pen:'ke',ammo:400,sup:12},{n:'Kızılötesi füze',k:'irm',aaOnly:1,rLow:950,rHigh:950,dmg:110,pk:.72,rl:2.5,ammo:8,msp:680}]},
+ sam:{n:'Orta Menzilli Hava Savunma',tag:'OMH',hp:150,sp:27,vis:300,aF:1,aS:1,aR:1,turn:1.4,ts:2,veh:1,radar:1,w:[{n:'Radar güdümlü füze',k:'sam',aaOnly:1,rLow:850,rHigh:1800,dmg:140,pk:.75,rl:4,ammo:6,msp:780,needRadar:1}]},
  heliA:{n:'Taarruz Helikopteri',tag:'THK',hp:180,sp:105,vis:520,aF:0,aS:0,aR:0,ts:3,air:1,heli:1,flares:4,w:[{n:'Tanksavar füzesi',r:500,dmg:140,ap:14,rl:5,acc:.78,k:'atgm',pen:'heat',ammo:8,soft:.3,stat:1,anti:1,sup:25},{n:'Roket',r:400,dmg:30,ap:3,rl:.3,acc:.4,k:'rocket',pen:'heat',ammo:38,splash:26,sup:35,soft:1},{n:'20 mm top',r:360,dmg:10,ap:3,rl:.12,acc:.35,k:'auto',pen:'ke',ammo:300,sup:10}]},
  heliT:{n:'Nakliye Helikopteri',tag:'NHK',hp:200,sp:115,vis:420,aF:0,aS:0,aR:0,ts:3,air:1,heli:1,flares:4,cap:12,w:[{n:'Kapı makineli tüfeği',r:300,dmg:5,ap:0,rl:.18,acc:.3,k:'mg',sup:8}]},
  cas:{n:'Taarruz Uçağı',tag:'TUÇ',hp:170,sp:200,turn:1.05,vis:0,air:1,plane:1,fuel:150,flares:6,rearm:45,pay:{gun:3,rockets:2},w:[]},
@@ -35,14 +37,14 @@ const DEF={
  sead:{n:'SEAD Uçağı',tag:'SEAD',hp:110,sp:245,turn:1.2,vis:0,air:1,plane:1,fuel:120,flares:6,rearm:55,pay:{arm:4,aam:2},w:[]},
  ftr:{n:'Hava Üstünlük Uçağı',tag:'AVC',hp:120,sp:265,turn:1.45,vis:0,air:1,plane:1,fuel:130,flares:8,rearm:40,pay:{aam:4,ir:2},w:[]},
  rec:{n:'Keşif Uçağı',tag:'KŞU',hp:100,sp:270,turn:1.3,vis:780,gvis:1,air:1,plane:1,fuel:150,flares:8,rearm:40,pay:{},w:[]},
- tb2:{n:'Silahlı İHA',tag:'SİHA',hp:70,sp:120,turn:1.1,vis:620,gvis:1,air:1,plane:1,uav:1,highOnly:1,fuel:280,flares:0,rearm:45,pay:{mam:4},w:[]},
- uav:{n:'Keşif Dronu',tag:'DRN',hp:25,sp:62,vis:520,aF:0,aS:0,aR:0,ts:4,air:1,heli:1,drone:1,uav:1,bat:160,flares:0,w:[]},
- fpv:{n:'Kamikaze Dron',tag:'KMK',hp:15,sp:115,vis:300,aF:0,aS:0,aR:0,ts:6,air:1,heli:1,drone:1,uav:1,fpv:1,bat:110,flares:0,w:[]},
+ tb2:{n:'Silahlı İHA',tag:'SİHA',hp:70,sp:108,turn:1.1,vis:620,gvis:1,air:1,plane:1,uav:1,highOnly:1,fuel:280,flares:0,rearm:45,pay:{mam:4},w:[]},
+ uav:{n:'Keşif Dronu',tag:'DRN',hp:25,sp:60,vis:520,aF:0,aS:0,aR:0,ts:4,air:1,heli:1,drone:1,uav:1,bat:160,flares:0,w:[]},
+ fpv:{n:'Kamikaze Dron',tag:'KMK',hp:15,sp:105,vis:300,aF:0,aS:0,aR:0,ts:6,air:1,heli:1,drone:1,uav:1,fpv:1,bat:110,flares:0,w:[]},
  /* dron operatörü: kamikaze dron fırlatır ve yönetir; drones: başlangıç stoku (kişi başı), ctrl: kontrol menzili (aşılırsa bağlantı kopar) */
- dop:{n:'Dron Operatörü',tag:'DOP',hp:20,sp:32,vis:420,inf:1,dronOp:1,drones:3,ctrl:1400,w:[{n:'Karabina',r:240,dmg:8,ap:0,rl:1.1,acc:.4,k:'rifle',sup:4}]},
+ dop:{n:'Dron Operatörü',tag:'DOP',hp:20,sp:4.7,vis:420,inf:1,dronOp:1,drones:3,ctrl:1400,w:[{n:'Karabina',r:240,dmg:8,ap:0,rl:1.1,acc:.4,k:'rifle',sup:4}]},
  /* gemiler: naval:1 olan birlik karaya çıkamaz; ship: SHIPC sınıfı (seyir alanı ve gövde boyutu; yoksa 'patrol').
     Yeni gemi: DEF'e naval:1 ve ship ile birlik, SQUADS sonuna {k,n,cost,m:[...],cat:'deniz'}, AVE ve ROLE'a birer satır. */
- boat:{n:'Devriye Botu',tag:'BOT',hp:160,sp:64,vis:480,aF:2,aS:2,aR:1,turn:1.6,ts:2.5,veh:1,naval:1,ship:'patrol',w:[{n:'12,7 mm makineli',r:360,dmg:8,ap:1,rl:.18,acc:.3,k:'mg',sup:10}]},
+ boat:{n:'Devriye Botu',tag:'BOT',hp:160,sp:60,vis:480,aF:2,aS:2,aR:1,turn:1.6,ts:2.5,veh:1,naval:1,ship:'patrol',w:[{n:'12,7 mm makineli',r:360,dmg:8,ap:1,rl:.18,acc:.3,k:'mg',sup:10}]},
  /* büyük gemiler: hareket etmez (fixed), yalnızca ordu kurma ekranında alınır (SQUADS pre) ve açık denize konuşlanır; radarlı (SEAD hedefi olur).
     ciws: yakın savunma topu sayısı; ciwsR menzil, ciwsPk vuruş olasılığı: gemiye gelen roket, füze, bomba ve mermileri havada vurur (projectiles.js pointDefense) */
  frigate:{n:'Fırkateyn',tag:'FRK',hp:1400,sp:0,vis:950,aF:4,aS:4,aR:3,turn:0,ts:1.2,veh:1,naval:1,ship:'frigate',fixed:1,radar:1,ciws:1,ciwsR:380,ciwsPk:.5,w:[
@@ -150,6 +152,14 @@ const BLAST={
  ship:{s:3,sec:8,secT:8,secS:.9,fire:[40,150,1.8],hurt:0,smoke:18},
  wreck:{s:0,sec:0,fire:[14,90,1.3],hurt:0,smoke:7},
 };
+/* lojistik (systems/logistics.js): taraf başına yakıt ve mühimmat stoğu — start/cap başlangıç ve tavan · low: bunun altında sıkıntı başlar ·
+   base: üs hattından gelen üretim (sn başına) · prod: tutulan noktanın üretimi (sağlamlıkla) · use*: hareket ederken saniyede yakıt (hafif araç, ağır araç, gemi, helikopter) ·
+   sortie: uçak kalkışı yakıtı · shell/round: ikmalde doldurulan mermi başına mühimmat · lose: vurulunca stok kaybı */
+const LOG={start:400,cap:800,low:150,base:.1,
+ prod:{depot:{fuel:.45,ammo:.45},airfield:{fuel:.3},factory:{ammo:.35}},
+ useVeh:.15,useHeavy:.25,useShip:.2,useHeli:.3,sortie:40,
+ shell:{arty:3,mortar:1},round:{gun:1.5,rpg:2,atgm:3,irm:5,sam:6},
+ lose:{tank:80,hangar:40,ware:80,truckFuel:30,truckAmmo:40}};
 const STATEN={travel:'Seyir',deploying:'Mevzileniyor',deployed:'Mevzide',packing:'Toparlanıyor'};
 /* ---------- harita ---------- */
 /* İki harita: 'river' (nehir haritayı ikiye böler; 3 köprü, 2 sığ geçit; merkeze göre simetrik) ve
@@ -208,14 +218,17 @@ const RL=[
  [[midX(1060)-RIV.hw-60,1060],[1950,1120],[1700,1520]],
  [[midX(1060)+RIV.hw+60,1060],[2850,1020],[3100,1020]],
 ];
-const AIDIF={easy:{n:'Kolay',inc:.8,plan:5,coord:.5},normal:{n:'Normal',inc:1,plan:3,coord:1},hard:{n:'Zor',inc:1.25,plan:2,coord:1}};
+/* YZ görev zaman aşımı çarpanı: hareket yavaşladığı için toplanma/saldırı/geri çekilme süreleri bu oranla uzar */
+const AIPACE=2.5;
+/* open: YZ açılış evresi (sn) — bu süre dolmadan yalnızca kendi yarısındaki noktaları hedefler, ortaya ve oyuncu tarafına sonra ilerler */
+const AIDIF={easy:{n:'Kolay',inc:.8,plan:5,coord:.5,open:100},normal:{n:'Normal',inc:1,plan:3,coord:1,open:75},hard:{n:'Zor',inc:1.25,plan:2,coord:1,open:50}};
 /* ---------- maç içi ekonomi (öneri değerleri; tempo görevi buradan ölçekler) ----------
    start: başlangıç KP · cap: rezerv tavanı · base: taban gelir (KP/sn) · objMul: nokta geliri çarpanı (fabrika hariç)
    upk: sahadaki birlik değeri kademesi → gelir çarpanı · killBounty: düşman imhasında değer payı
    deadCd: ölen kartın bekleme süresi (sn), deadCdCost maliyet aralığında doğrusal · exfilCd: geri çekilen kart bekleme süresi
    exfilMin: en az iade oranı · contestDecay: çekişmeli bölgede tarafsıza kayma (puan/sn) · aiMinUpk: YZ bu çarpanın altında acil değilse almaz */
-/* tickets:false → bilet sistemi kapalı; bir taraf, düşman tüm noktaları tutunca yenilir */
-const ECON={tickets:false,start:400,cap:1500,base:3,objMul:.5,upk:[[1500,1],[3000,.85],[5000,.6],[Infinity,.35]],killBounty:.1,deadCd:[60,180],deadCdCost:[60,340],exfilCd:20,exfilMin:.2,contestDecay:3,aiMinUpk:.6};
+/* tickets:false → bilet sistemi kapalı; bir taraf, düşman tüm noktaları tutunca yenilir · capRate: noktada asker başına ele geçirme hızı (puan/sn, en fazla 4 asker; 100 puanda ele geçer) */
+const ECON={tickets:false,capRate:2,start:400,cap:1500,base:3,objMul:.5,upk:[[1500,1],[3000,.85],[5000,.6],[Infinity,.35]],killBounty:.1,deadCd:[60,180],deadCdCost:[60,340],exfilCd:20,exfilMin:.2,contestDecay:3,aiMinUpk:.6};
 const COMBAT=new Set(['inf','at','ifv','tank','mech']);
 /* ---------- birlik inisiyatifi ----------
    Birlik yalnızca boştayken, emir verilen noktanın (çapa) çevresindeki küçük bir alanda karar verir.
@@ -244,4 +257,4 @@ const ROLE={inf:'Hat piyadesi · nokta tutar, el bombası atar',at:'Zırh avcıs
  fpv:'Üç kamikaze dron · hedefe dalar',cas:'30 mm top veya roket koşusu',mr:'Lazer güdümlü bomba ve hava-hava füzesi',sead:'Radar avcısı · anti-radyasyon füzesi',ftr:'Hava üstünlüğü · düşman uçağı avlar',
  bmb:'Halı bombardımanı · geniş alan',rec:'Yer gözetlemesi · hedefleri açığa çıkarır',tb2:'Silahlı İHA · akıllı mühimmat',supply:'İkmal ve onarım · 130 m çevre',dronop:'Kamikaze dron yönetir · 1400 m kontrol menzili, 6 dron',bot:'Nehir devriyesi · makineli tüfek, köprü altından geçer',frig:'Sabit savaş gemisi · 76 mm top, CIWS, 24 hücre füze',dest:'Sabit savaş gemisi · 127 mm top, 2× CIWS, 96 hücre füze',hfa:'Uzun menzilli hassas füze · 6 atış, binalara ağır hasar'};
 
-export {AIDIF,AIRMUL,ARMY,ARMYCAT,AW,BLAST,COL,COMBAT,COVN,CROSS,CROSS_R,CS,DEEP_M,DEF,DMG,ECON,FINE,FMN,FORMN,GH,GREN,GW,H,INITN,MAP,MAPS,OBJL,PAYN,PI,RANKN,RIV,RL,ROLE,SHIPC,SQUADS,STATEN,STN,STRIKE,T,TAU,W,ZK,ZONE,bodyR,coastX,edgeX,midX,riverOn,riverX,rivNear,seaOnly,setMap,shipC,shoreD};
+export {AIDIF,AIPACE,AIRMUL,ARMY,ARMYCAT,AW,BLAST,COL,COMBAT,COVN,CROSS,CROSS_R,CS,DEEP_M,DEF,DMG,ECON,FINE,FMN,FORMN,GH,GREN,GW,H,INITN,LOG,MAP,MAPS,OBJL,PAYN,PI,RANKN,RIV,RL,ROLE,SHIPC,SQUADS,STATEN,STN,STRIKE,T,TAU,W,ZK,ZONE,bodyR,coastX,edgeX,midX,riverOn,riverX,rivNear,seaOnly,setMap,shipC,shoreD};

@@ -43,3 +43,8 @@
 #tabs button{background:none;border:1px solid var(--line);color:var(--mute);font-family:var(--disp);font-weight:700;letter-spacing:.08em;font-size:11.5px;padding:2px 8px;cursor:pointer}
 #tabs button.on{color:var(--amber);border-color:var(--amber)}
 #tabs button:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+
+/* yakıt ve mühimmat stoğu (deste başlığı): sıkıntıda turuncu, bitince kırmızı */
+.dh .lgs{font-variant-numeric:tabular-nums;margin-right:8px;color:var(--mute)}
+.dh .lgs .lo{color:#e8a838}
+.dh .lgs .out{color:var(--red)}

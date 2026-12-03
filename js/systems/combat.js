@@ -1,13 +1,14 @@
 /* systems/combat.js — Savaş: hedef seçimi, atış, isabet, zırh ve delme, hasar, baskı ve moral, kritik hasar, mürettebat terki, ölüm, bina hasarı. */
 import {state} from '../state.js';
 import {tctx} from '../canvas.js';
-import {AIRMUL,ECON,GREN,H,MAP,PI,RANKN,RIV,SQUADS,TAU,W,bodyR,coastX,rivNear,riverX,shipC} from '../config.js';
+import {AIRMUL,bodyR,coastX,ECON,GREN,H,LOG,MAP,PI,RANKN,RIV,riverX,rivNear,shipC,SQUADS,TAU,W} from '../config.js';
 import {P,addFire,blast,bldDamage,charB,chute,crater,explode,igniteB,puff,ricochet,wind} from './effects.js';
 import {addKP,cardCd,flying,mkUnit,rank,unloadHeli} from './units.js';
 import {observed} from './vision.js';
 import {log,updTip} from '../ui/feedback.js';
 import {R,angDiff,clamp,gauss,sideOf} from '../utils/helpers.js';
 import {bCap,exitBld,layoutB} from '../world/buildings.js';
+import {lgLose} from './logistics.js';
 import {braced,coverMult,effStance,splashCov} from '../world/cover.js';
 import {drawRubble,elevAt,navSnap,scorch} from '../world/terrain.js';
 
@@ -39,6 +40,8 @@ function destroyB(b){b.dead=true;const occ=b.occ;b.occ=[];
   state.covers.push({t:'rubble',x:b.x+b.w/2,y:b.y+b.h/2,r:Math.max(b.w,b.h)*.55});drawRubble(b);
   const cx=b.x+b.w/2,cy=b.y+b.h/2,sz=Math.max(b.w,b.h);b.burn=0;
   /* yakıt tankı: büyük patlama, uzun ve çevresine zarar veren yangın; hangar (uçak yakıtı) ve depo ambarı (mühimmat) daha küçük profiller */
+  /* yakıt tankı, hangar ve ambar o noktayı tutan tarafın stoğunu düşürür */
+  {const zo=state.objs.find(o=>o.bl&&o.bl.includes(b)),own=zo?zo.owner:-1;if(b.sh==='tank')lgLose(own,'fuel',LOG.lose.tank);else if(b.sh==='hangar')lgLose(own,'fuel',LOG.lose.hangar);else if(b.sh==='ware')lgLose(own,'ammo',LOG.lose.ware)}
   if(b.sh==='tank'){blast(cx,cy,'fuel');crater(cx,cy,40);for(const u of state.units){const d=Math.hypot(u.x-cx,u.y-cy);if(d<140&&!flying(u))damage(u,{dmg:110,ap:5,k:'arty',soft:1.2},cx,cy,1-d/140)}for(const n of state.buildings)if(n!==b&&!n.dead&&Math.hypot(n.x+n.w/2-cx,n.y+n.h/2-cy)<170)igniteB(n)}
   else if(b.sh==='hangar'){blast(cx,cy,'fuel',.55);splashDmg(cx,cy,{dmg:60,ap:3,splash:80,k:'arty',soft:1.2,sup:60},-1,false,null)}
   else if(b.sh==='ware'){blast(cx,cy,'ammo',.8);splashDmg(cx,cy,{dmg:50,ap:3,splash:70,k:'arty',soft:1.2,sup:60},-1,false,null)}
@@ -120,7 +123,7 @@ function kill(t){if(t.dead)return;t.dead=1;t.hp=0;
     /* içeriğe göre: gemi büyük yangın ve duman, ikmal kamyonu yakıt + mühimmat, topçu/füze/hava savunma aracı mühimmat, tam imha olan zırhlı uzun yanar */
     if(t.d.naval){puff(t.x,t.y,8,'rgba(225,235,235,.6)',26);blast(t.x,t.y,'ship',t.d.fixed?shipC(t.d).L/220:.4)}
     else{if(t.d.veh||t.d.heli){state.marks.push(mk);addFire(t.x,t.y,12,(cat?45:25)+R()*20,cat?1.3:.9)}state.covers.push({t:'wreck',x:t.x,y:t.y,r:15});
-      if(t.d.supply){blast(t.x,t.y,'ammo');blast(t.x,t.y,'fuel',.45);splashDmg(t.x,t.y,{dmg:55,ap:3,splash:75,k:'arty',soft:1.2,sup:60},-1,false,t)}
+      if(t.d.supply){lgLose(t.side,'fuel',LOG.lose.truckFuel);lgLose(t.side,'ammo',LOG.lose.truckAmmo);blast(t.x,t.y,'ammo');blast(t.x,t.y,'fuel',.45);splashDmg(t.x,t.y,{dmg:55,ap:3,splash:75,k:'arty',soft:1.2,sup:60},-1,false,t)}
       else if(t.d.indirect&&t.d.veh||t.key==='sam'||t.key==='shorad'){blast(t.x,t.y,'ammo',.8);splashDmg(t.x,t.y,{dmg:40,ap:3,splash:60,k:'arty',soft:1.2,sup:50},-1,false,t)}
       else if(cat&&t.d.veh)blast(t.x,t.y,'wreck')}
     log(t.side===0?`${t.d.n} kaybedildi`:`Düşman ${t.d.n.toLocaleLowerCase('tr')} imha edildi`,t.side===0?'bad':'good')}
