@@ -505,6 +505,14 @@ Projede otomatik test altyapısı yok. Statik kontroller elle çalıştırılan 
 **Doğrulanmamış:**
 - Eş yükselti çizgilerinin son görünümü (belirginleştirildikten sonra insan gözüyle incelenmedi).
 
+### Godot sürümü otomatik kontrolleri (Claude, 2026-12-30)
+
+- **Kural eşitliği:** web ve C# simülasyonu aynı tohumla adım adım karşılaştırıldı (iki harita, ikişer tohum, iki taraf YZ): 12000 adımda fark yok; son kodla 3000 adımda tekrarlandı, fark yok.
+- **Davranış testleri:** 22/22 (16 kural testi, 6 dayanıklılık: her biri 5 dk rastgele oyuncu komutu; çökme veya bozuk konum yok). Rastgele komutlarda 16 ms'yi aşan adımlar var (en uzun 120 ms, çok sayıda askere harita ötesi yol arama).
+- **Girdi:** gerçek pencerede fare/tuş olaylarıyla 38/38 (menü, ordu, konuşlanma, seçim, emirler, gruplar, takviye, mini harita, doğrudan kontrol, dil, savaş sonu).
+- **Hız** (Intel tümleşik ekran kartı, dikey eşitleme kapalı): 1920×1200, 286 birlik 268 FPS; 344 birlik 262 FPS; 1440×900, 498 birlik ve 1510 parçacık 109 FPS.
+- **Doğrulanmadı:** insan eliyle tam maç, hava/deniz görevlerinin elle kullanımı, farklı ekran ölçekleri, dışa aktarılmış .exe.
+
 ## 6. Bilinen sorunlar ve riskler
 
 - **Zarar veren yangında (`f.hurt` ve `fireCells`) ölen araçlarda `kill(u)` çağrılmaması (`js/systems/economy.js:32-33`):**
@@ -548,6 +556,8 @@ Projede otomatik test altyapısı yok. Statik kontroller elle çalıştırılan 
 - Panik ve moral asker başınadır; manga mantığı askerleri yalnızca birlikte tutar.
 - Bu bilgisayarda Python kurulu değil; README'deki `python -m http.server 8000` burada çalışmaz (Node sunucusu veya `npx serve .` kullanıldı).
 - Doğrulanmadı: depodaki uzak dalda (`origin`) başka değişiklik olup olmadığı yalnızca `master` = `origin/master` olarak görüldü.
+
+- **Web, yol bulma (düzeltilmedi, Godot taşımasında bulundu):** (1) harita dışında (x>4800) başlayan birliğin başlangıç hücresi bir alt satırın başına kayıyor; Godot sürümü hücreyi haritaya sınırlar. (2) y≥2992 hedeflerinde satır 186,5 çıkıyor ve yol 150 hücre kayıyor. (`js/systems/pathfinding.js` `gridPath`)
 
 ## 7. Sonraki adımlar
 
@@ -636,3 +646,4 @@ Projede otomatik test altyapısı yok. Statik kontroller elle çalıştırılan 
 | 2026-12-03 | Claude | Kalıcı otomatik test seti eklendi: `tests/helpers/env.mjs` (sahte tarayıcı; piksel dizisini paylaşarak harita üretimi 20 sn → 0,4 sn) ve 8 test dosyası (map, bridges, damage, drones, rules, logistics, i18n, tempo), 33 test. Çalıştırma: `node --test "tests/*.test.mjs"`, ~3 sn. Sonuç: 33/33, 5 tekrarda da aynı. Doğrulama: `5c8511b` sürümündeki çeviri dosyası geçici konunca çeviri testi kırıldı, dosya geri yüklendi. Not: bu oturumdaki önceki Node ölçümleri yavaş sahte canvas ile yapılmıştı; sonuçları etkilemez, yalnızca süreyi uzatıyordu. README'ye 'Testler' bölümü eklendi; AGENTS.md'ye kod değişikliği sonrası test çalıştırma kuralı eklenmesi Codex/kullanıcı kararına bırakıldı. |
 | 2026-12-03 | Claude | Antigravity'nin §6 bulguları düzeltildi: `economy.js` yangında ölen araçlar `kill` ile (orman yangını dalı da; bu dal benden önce de vardı), `army-builder.js` sandbox '∞' gösterimi ve mesajı, `i18n.js` 'Bir X ekle/çıkar' ve 'X arkasında' kalıpları parça düzeyinde, `ai.js` onarımdaki botu cepheye çağırmama. Testler: `tests/i18n.test.mjs` ve `tests/logistics.test.mjs`'ye 2 test eklendi; tam set 35/35. Yangın testi düzeltme öncesi `economy.js` ile kırıldı (doğrulama), dosya geri yüklendi. YZ bot onarımı ve ordu ekranı görünümü için otomatik test yok, tarayıcıda doğrulanacak (Antigravity). |
 | 2026-12-04 | Claude | Kullanıcı geri bildirimi: hava dışı birimler çok yavaş. `config.js` `MOVE={inf:4,veh:1.8,naval:1.5}` çarpanı eklendi; DEF'teki gerçek hızlar `sp0` olarak korunur, oyun hızı `sp=sp0×MOVE` (piyade ~15–25, tank ~49, ZMA ~59, devriye botu 90 m/sn). Testler: `tests/tempo.test.mjs` hız testi yeni modele göre güncellendi; tam set 35/35 (YZ açılış evresi testi dahil). Oyun hissi tarayıcıda doğrulanmadı (kullanıcı/Antigravity). |
+| 2026-12-30 | Claude | Oyunun tamamı Godot 4.7 .NET / C#'a taşındı: `../battleline-godot` (`sim/` Godot'suz kurallar, `game/` çizim ve arayüz, `tests/`). Web kodu değişmedi. Sonuçlar §5, bulunan iki web yol bulma hatası §6. |
