@@ -60,6 +60,10 @@ const DEF={
    {n:'Uzun menzilli füze (96 hücre)',k:'sam',aaOnly:1,rLow:950,rHigh:2700,dmg:150,pk:.8,rl:2.5,ammo:96,msp:900,needRadar:1}]},
  bmb:{n:'Stratejik Bombardıman',tag:'BMB',hp:280,sp:165,turn:.55,vis:0,air:1,plane:1,highOnly:1,fuel:170,flares:10,rearm:90,pay:{carpet:1},w:[]},
 };
+/* Oyun hızı çarpanı: DEF'teki sp değerleri gerçek hızlardır (m/sn); haritada oynanabilirlik için hava dışı birimler
+   sınıf içi oranlar korunarak hızlandırılır (kullanıcı geri bildirimi 2026-12-04: gerçek hızlar çok yavaş). */
+const MOVE={inf:4,veh:1.8,naval:1.5};
+for(const d of Object.values(DEF))if(!d.air&&d.sp){d.sp0=d.sp;d.sp*=d.inf?MOVE.inf:d.naval?MOVE.naval:MOVE.veh}
 const SQUADS=[
  {k:'inf',n:'Piyade Mangası',cost:70,m:['rifle','rifle','rifle','rifle','mg','rpg'],cat:'kara'},
  {k:'at',n:'Tanksavar Timi',cost:110,m:['atgm','atgm','rifle'],cat:'kara'},
@@ -257,4 +261,4 @@ const ROLE={inf:'Hat piyadesi · nokta tutar, el bombası atar',at:'Zırh avcıs
  fpv:'Üç kamikaze dron · hedefe dalar',cas:'30 mm top veya roket koşusu',mr:'Lazer güdümlü bomba ve hava-hava füzesi',sead:'Radar avcısı · anti-radyasyon füzesi',ftr:'Hava üstünlüğü · düşman uçağı avlar',
  bmb:'Halı bombardımanı · geniş alan',rec:'Yer gözetlemesi · hedefleri açığa çıkarır',tb2:'Silahlı İHA · akıllı mühimmat',supply:'İkmal ve onarım · 130 m çevre',dronop:'Kamikaze dron yönetir · 1400 m kontrol menzili, 6 dron',bot:'Nehir devriyesi · makineli tüfek, köprü altından geçer',frig:'Sabit savaş gemisi · 76 mm top, CIWS, 24 hücre füze',dest:'Sabit savaş gemisi · 127 mm top, 2× CIWS, 96 hücre füze',hfa:'Uzun menzilli hassas füze · 6 atış, binalara ağır hasar'};
 
-export {AIDIF,AIPACE,AIRMUL,ARMY,ARMYCAT,AW,BLAST,COL,COMBAT,COVN,CROSS,CROSS_R,CS,DEEP_M,DEF,DMG,ECON,FINE,FMN,FORMN,GH,GREN,GW,H,INITN,LOG,MAP,MAPS,OBJL,PAYN,PI,RANKN,RIV,RL,ROLE,SHIPC,SQUADS,STATEN,STN,STRIKE,T,TAU,W,ZK,ZONE,bodyR,coastX,edgeX,midX,riverOn,riverX,rivNear,seaOnly,setMap,shipC,shoreD};
+export {AIDIF,AIPACE,AIRMUL,ARMY,ARMYCAT,AW,BLAST,COL,COMBAT,COVN,CROSS,CROSS_R,CS,DEEP_M,DEF,DMG,ECON,FINE,FMN,FORMN,GH,GREN,GW,H,INITN,LOG,MAP,MAPS,MOVE,OBJL,PAYN,PI,RANKN,RIV,RL,ROLE,SHIPC,SQUADS,STATEN,STN,STRIKE,T,TAU,W,ZK,ZONE,bodyR,coastX,edgeX,midX,riverOn,riverX,rivNear,seaOnly,setMap,shipC,shoreD};
