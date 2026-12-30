@@ -513,6 +513,22 @@ Projede otomatik test altyapısı yok. Statik kontroller elle çalıştırılan 
 - **Hız** (Intel tümleşik ekran kartı, dikey eşitleme kapalı): 1920×1200, 286 birlik 268 FPS; 344 birlik 262 FPS; 1440×900, 498 birlik ve 1510 parçacık 109 FPS.
 - **Doğrulanmadı:** insan eliyle tam maç, hava/deniz görevlerinin elle kullanımı, farklı ekran ölçekleri, dışa aktarılmış .exe.
 
+### Godot tepeden harita birlikleri kontrolleri (Claude, 2026-12-30)
+
+- Karar (kullanıcı): harita tarzı A — tam tepeden, gerçekçi kamuflaj, ince mavi/kırmızı kenar.
+- Görsel kontrol (ekran görüntüsü): `scene=tepe` sayfasında iki tarafın bütün birlikleri, ayakta/çömelmiş/yatmış piyade, mevzide havan ve obüs, terk edilmiş, paleti veya tareti hasarlı, ateş eden araç; ayrıca iki haritada savaş ve konuşlanma ekranı.
+- `scene=input` 44/44, `scene=m3dcheck` havada parça 0, davranış testleri 22/22, web ile adım adım karşılaştırma aynı.
+- FPS (1920×1200, ~290 birim, 22 sn, Godot editörü ve oyun arka planda açıkken): eski commit ort. 151 / en kötü %1 118; yeni ort. 152 / en kötü %1 90. Kısa ölçümde yeni ort. ~%4 düşük. Önceki 262–268 değerleri boş bilgisayarda alındı, karşılaştırılamaz.
+- Yapılmadı: elle oynanış denemesi, .exe çıktısı.
+
+### Godot 3B birlik modelleri kontrolleri (Claude, 2026-12-30)
+
+- Girdi sınaması (`scene=input`, gerçek pencere): 44/44; yeni 6 adım kart görüntüleri (28/28), sürükleyerek döndürme, tekerlek, birlik ekleme, kart seçimi, dil değişimi.
+- 1920×1200, dikey eşitleme kapalı: ordu ekranı ort. 199 FPS (en kötü %1: 120), savaş (68 birlik) ort. 311 FPS.
+- 28 modelin görüntüsü tek tek gözle bakıldı. Elle oynanış testi yapılmadı.
+- Kullanıcı bulgusu (tanksavar timinde füze havada): eller artık silahın tutma noktalarına hesapla bağlanıyor. Yeni denetim `scene=m3dcheck` havada kalan parçaları bulur (`ince=.6` daha hassas); ilk çalıştırmada 32 bulgu, düzeltme sonrası 28 modelin hepsinde 0.
+- Not: mobil çizicide saydam görüntünün alfa kanalı 2 bit; bu yüzden 3B sahnenin arka planı opaktır.
+
 ## 6. Bilinen sorunlar ve riskler
 
 - **Zarar veren yangında (`f.hurt` ve `fireCells`) ölen araçlarda `kill(u)` çağrılmaması (`js/systems/economy.js:32-33`):**
@@ -647,3 +663,5 @@ Projede otomatik test altyapısı yok. Statik kontroller elle çalıştırılan 
 | 2026-12-03 | Claude | Antigravity'nin §6 bulguları düzeltildi: `economy.js` yangında ölen araçlar `kill` ile (orman yangını dalı da; bu dal benden önce de vardı), `army-builder.js` sandbox '∞' gösterimi ve mesajı, `i18n.js` 'Bir X ekle/çıkar' ve 'X arkasında' kalıpları parça düzeyinde, `ai.js` onarımdaki botu cepheye çağırmama. Testler: `tests/i18n.test.mjs` ve `tests/logistics.test.mjs`'ye 2 test eklendi; tam set 35/35. Yangın testi düzeltme öncesi `economy.js` ile kırıldı (doğrulama), dosya geri yüklendi. YZ bot onarımı ve ordu ekranı görünümü için otomatik test yok, tarayıcıda doğrulanacak (Antigravity). |
 | 2026-12-04 | Claude | Kullanıcı geri bildirimi: hava dışı birimler çok yavaş. `config.js` `MOVE={inf:4,veh:1.8,naval:1.5}` çarpanı eklendi; DEF'teki gerçek hızlar `sp0` olarak korunur, oyun hızı `sp=sp0×MOVE` (piyade ~15–25, tank ~49, ZMA ~59, devriye botu 90 m/sn). Testler: `tests/tempo.test.mjs` hız testi yeni modele göre güncellendi; tam set 35/35 (YZ açılış evresi testi dahil). Oyun hissi tarayıcıda doğrulanmadı (kullanıcı/Antigravity). |
 | 2026-12-30 | Claude | Oyunun tamamı Godot 4.7 .NET / C#'a taşındı: `../battleline-godot` (`sim/` Godot'suz kurallar, `game/` çizim ve arayüz, `tests/`). Web kodu değişmedi. Sonuçlar §5, bulunan iki web yol bulma hatası §6. |
+| 2026-12-30 | Claude | Godot: ordu ekranındaki birlikler 3B oldu (`game/m3d/`, 28 model, dış dosya yok). Savaş haritası ve savaş içi destenin çizimleri değişmedi. Sonuçlar §5. |
+| 2026-12-30 | Claude | Godot: haritadaki birlikler 3B modellerden üretilen tepeden görüntülere geçti (A tarzı, `game/m3d/TopArt.cs`), savaş içi deste de 3B görüntü kullanıyor. ZMA ve hava savunma aracının namluları görünsün diye kalınlaştırıldı. Oyun kuralları değişmedi. Sonuçlar §5. |
